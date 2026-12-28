@@ -6,7 +6,7 @@
 | データ | 置き場所 | 特徴・注意 |
 |---|---|---|
 | GHCN-Daily（NOAA） | AWS の公開データ、BigQuery `bigquery-public-data.ghcn_d` | 手元でも取得できる。沖縄は欠測が多い（README の表） |
-| GSOD（NOAA） | BigQuery `bigquery-public-data.noaa_gsod` | 欠測状況は未確認。気温は華氏 |
+| GSOD（NOAA） | BigQuery `bigquery-public-data.noaa_gsod` | 4地点は1973〜2024年がそろう。2025年以降は不足。気温は華氏 |
 | ERA5（再解析） | Cloud Storage の公開データ | 欠測はないが観測そのものではない。小さい島は表現しきれない |
 | 気象庁の過去の気象データ | 気象庁ホームページ | 基準にする観測値。取得方法と利用条件の確認が必要 |
 
@@ -18,7 +18,7 @@ cd ~/projects/okinawa_climate_lab
 python3 src/check_stations.py
 ```
 
-## Cloud Shell での確認（GSOD・未実行）
+## Cloud Shell での確認（GSOD）
 ```bash
 gcloud config set project uehr-lab
 git clone https://github.com/masauehr/okinawa_climate_lab.git
@@ -26,3 +26,10 @@ cd okinawa_climate_lab
 bq query --use_legacy_sql=false --maximum_bytes_billed=20000000000 < sql/gsod_coverage.sql
 ```
 `git clone` は GitHub にリポジトリを公開した場合の手順。非公開の場合は、SQL を BigQuery の画面に貼り付けて実行する。
+
+## 猛暑日・熱帯夜の集計（未実行）
+```bash
+cd ~/okinawa_climate_lab && git pull
+bq query --use_legacy_sql=false --maximum_bytes_billed=20000000000 --max_rows=1000 --format=csv < sql/gsod_hot_days.sql
+```
+結果は気象庁の値と照合してから使う。

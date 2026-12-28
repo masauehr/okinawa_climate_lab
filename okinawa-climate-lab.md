@@ -45,6 +45,8 @@ python3 src/compare_jma.py
 ```bash
 python3 src/build_site.py
 ```
-- 対象は1966〜2025年の4地点（気象庁の年ごとの値）。ひな形は `web/template.html`、出力は `docs/index.html`。
+
+- 対象は1966〜2025年の4地点（気象庁の年ごとの値）。熱帯夜と真夏日（最高30℃以上）を載せる。沖縄は猛暑日（35℃以上）がほとんど無いため、真夏日を指標にする。
+- ひな形は `web/template.html`、出力は `docs/index.html`。
 - 年を延ばすときは `src/build_site.py` の `FIRST` / `LAST` と、`web/template.html` の10年区切りを直す。
 - 取得済みのページは `data/` に残るので、新しい年を取り込むときは該当の HTML を消してから実行する。

@@ -27,8 +27,8 @@ th:first-child,td:first-child{text-align:left}
 
 <h2>10年ごとの平均（日/年）</h2>
 <div class="scroll"><table id="periods"></table></div>
-<h2>猛暑日（日最高気温35℃以上）の10年ごとの平均（日/年）</h2>
-<div class="scroll"><table id="hot"></table></div>
+<h2>真夏日（日最高気温30℃以上）の10年ごとの平均（日/年）</h2>
+<div class="scroll"><table id="summer"></table></div>
 <details><summary>年ごとの値（熱帯夜の日数）</summary><div class="scroll"><table id="years"></table></div></details>
 
 <h2>読むときの注意</h2>
@@ -115,7 +115,7 @@ const names = DATA.map(s => s.name);
 const periodRows = (col, digits) => PERIODS.map(([a, b]) => [`${a}〜${b}`,
   ...DATA.map(s => mean(s.rows.filter(r => r[0] >= a && r[0] <= b).map(r => r[col])).toFixed(digits))]);
 table("periods", ["期間", ...names], periodRows(1, 1));
-table("hot", ["期間", ...names], periodRows(2, 2));
+table("summer", ["期間", ...names], periodRows(2, 1));
 table("years", ["年", ...names], DATA[0].rows.map((r, i) => [r[0], ...DATA.map(s => s.rows[i][1])]));
 
 draw();

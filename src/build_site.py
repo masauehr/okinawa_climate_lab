@@ -20,7 +20,7 @@ def main():
         missing = [y for y in range(FIRST, LAST + 1) if y not in annual]
         if missing:
             raise SystemExit(f"{name}: 値の無い年があります {missing}")
-        rows = [[y, annual[y][0], annual[y][1]] for y in range(FIRST, LAST + 1)]
+        rows = [[y, annual[y][0], annual[y][3]] for y in range(FIRST, LAST + 1)]
         data.append({"name": name, "rows": rows})
         flagged += [f"{name} {y}年" for y in range(FIRST, LAST + 1) if annual[y][2]]
 

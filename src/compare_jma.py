@@ -22,12 +22,12 @@ STATIONS = {
 }
 URL = ("https://www.data.jma.go.jp/stats/etrn/view/annually_s.php"
        "?prec_no=91&block_no={}&year=&month=&day=&view=a2")
-# 年ごとの表の列番号（最低気温≧25℃、最高気温≧35℃の日数）
-COL_TROPICAL, COL_HOT = 15, 19
+# 年ごとの表の列番号（最低気温≧25℃、最高気温≧30℃、最高気温≧35℃の日数）
+COL_TROPICAL, COL_SUMMER, COL_HOT = 15, 18, 19
 
 
 def jma_annual(block_no):
-    """気象庁の年ごとの値を {年: (熱帯夜, 猛暑日, 注記あり)} で返す"""
+    """気象庁の年ごとの値を {年: (熱帯夜, 猛暑日, 注記あり, 真夏日)} で返す"""
     path = DATA_DIR / f"jma_{block_no}_a2.html"
     if not path.exists():
         with urllib.request.urlopen(URL.format(block_no), timeout=60) as res:
@@ -39,12 +39,12 @@ def jma_annual(block_no):
                  for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
         if len(cells) <= COL_HOT or not cells[0].isdigit():
             continue
-        picked = (cells[COL_TROPICAL], cells[COL_HOT])
+        picked = (cells[COL_TROPICAL], cells[COL_HOT], cells[COL_SUMMER])
         digits = [re.sub(r"\D", "", v) for v in picked]
         if all(digits):
             # ")" や "]" が付く値は、欠測を含む年
             flagged = any(re.search(r"[\)\]]", v) for v in picked)
-            result[int(cells[0])] = (int(digits[0]), int(digits[1]), flagged)
+            result[int(cells[0])] = (int(digits[0]), int(digits[1]), flagged, int(digits[2]))
     return result
 
 

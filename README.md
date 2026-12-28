@@ -10,7 +10,7 @@
 | Phase 0 | 文書の整備と、GHCN-Daily の欠測状況の確認 | 完了 |
 | Phase 1 | BigQuery で別の公開データ（GSOD）の欠測状況を確認 | 完了（[SQL](sql/gsod_coverage.sql)） |
 | Phase 2 | 解析に使うデータの決定（気象庁の過去データを基準に照合） | 完了（気象庁の年ごとの値を主データにする） |
-| Phase 3 | 集計とグラフ、公開ページ | 未着手 |
+| Phase 3 | 集計とグラフ、公開ページ | ページを作成（[docs/index.html](docs/index.html)・1966〜2025年） |
 
 ## わかったこと（Phase 0）
 日数の9割以上がそろった年を「使える年」とした場合（2025年まで）。
@@ -51,10 +51,11 @@ GHCN-Daily だけでは、離島の熱帯夜の長期変化は調べられない
 
 - 4地点とも、期間を追うごとに増えている。
 - GSOD（[SQL](sql/gsod_hot_days.sql)）は気象庁より平均1〜5日少なく、年によって最大24日ずれた。**主データは気象庁の値**にする。
-- 観測点の移転や周辺環境（都市化）の影響は、まだ確認していない。
+- 気象庁の表で値が連続しないことを示す赤線は、気温では1957年より後に無い（4地点）。周辺の市街地化の影響は分けていない。
 
 ## 使い方
 ```bash
+python3 src/build_site.py       # 公開ページ docs/index.html を作り直す
 python3 src/check_stations.py   # 標準ライブラリのみ。データは data/（git 管理外）に保存
 python3 src/compare_jma.py      # data/gsod_hot_days.csv（SQL の結果）と気象庁の値を比べる
 ```

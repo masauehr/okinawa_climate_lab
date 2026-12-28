@@ -38,3 +38,11 @@ SQL の結果を `data/gsod_hot_days.csv` に保存して実行する。
 python3 src/compare_jma.py
 ```
 2026-12-28 の照合では、熱帯夜の日数は GSOD が平均1〜5日少なく、年によって最大24日ずれた。主データは気象庁の値にする。
+
+## 公開ページの作り直し
+```bash
+python3 src/build_site.py
+```
+- 対象は1966〜2025年の4地点（気象庁の年ごとの値）。ひな形は `web/template.html`、出力は `docs/index.html`。
+- 年を延ばすときは `src/build_site.py` の `FIRST` / `LAST` と、`web/template.html` の10年区切りを直す。
+- 取得済みのページは `data/` に残るので、新しい年を取り込むときは該当の HTML を消してから実行する。

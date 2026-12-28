@@ -27,9 +27,14 @@ bq query --use_legacy_sql=false --maximum_bytes_billed=20000000000 < sql/gsod_co
 ```
 `git clone` は GitHub にリポジトリを公開した場合の手順。非公開の場合は、SQL を BigQuery の画面に貼り付けて実行する。
 
-## 猛暑日・熱帯夜の集計（未実行）
+## 猛暑日・熱帯夜の集計（GSOD）
 ```bash
 cd ~/okinawa_climate_lab && git pull
 bq query --use_legacy_sql=false --maximum_bytes_billed=20000000000 --max_rows=1000 --format=csv < sql/gsod_hot_days.sql
 ```
-結果は気象庁の値と照合してから使う。
+## 気象庁の値との照合
+SQL の結果を `data/gsod_hot_days.csv` に保存して実行する。
+```bash
+python3 src/compare_jma.py
+```
+2026-12-28 の照合では、熱帯夜の日数は GSOD が平均1〜5日少なく、年によって最大24日ずれた。主データは気象庁の値にする。

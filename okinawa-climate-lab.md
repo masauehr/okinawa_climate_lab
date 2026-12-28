@@ -1,0 +1,28 @@
+# okinawa_climate_lab マニュアル
+
+沖縄の気候の長期変化を、公開データと BigQuery で調べる。2026-12-28 作成。
+
+## データの候補
+| データ | 置き場所 | 特徴・注意 |
+|---|---|---|
+| GHCN-Daily（NOAA） | AWS の公開データ、BigQuery `bigquery-public-data.ghcn_d` | 手元でも取得できる。沖縄は欠測が多い（README の表） |
+| GSOD（NOAA） | BigQuery `bigquery-public-data.noaa_gsod` | 欠測状況は未確認。気温は華氏 |
+| ERA5（再解析） | Cloud Storage の公開データ | 欠測はないが観測そのものではない。小さい島は表現しきれない |
+| 気象庁の過去の気象データ | 気象庁ホームページ | 基準にする観測値。取得方法と利用条件の確認が必要 |
+
+GHCN・GSOD の日の区切りは日本の日界と違う可能性があるので、気象庁の値と照合してから使う。
+
+## 手元での確認（GHCN-Daily）
+```bash
+cd ~/projects/okinawa_climate_lab
+python3 src/check_stations.py
+```
+
+## Cloud Shell での確認（GSOD・未実行）
+```bash
+gcloud config set project uehr-lab
+git clone https://github.com/masauehr/okinawa_climate_lab.git
+cd okinawa_climate_lab
+bq query --use_legacy_sql=false --maximum_bytes_billed=20000000000 < sql/gsod_coverage.sql
+```
+`git clone` は GitHub にリポジトリを公開した場合の手順。非公開の場合は、SQL を BigQuery の画面に貼り付けて実行する。

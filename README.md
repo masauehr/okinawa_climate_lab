@@ -2,6 +2,8 @@
 
 詳しくは [okinawa-climate-lab.md](okinawa-climate-lab.md) を参照
 
+**公開ページ → <https://masauehr.github.io/okinawa_climate_lab/>**
+
 沖縄の猛暑日・熱帯夜などが数十年でどう変わったかを、公開データと Google Cloud（BigQuery）で調べる学習・実験用プロジェクト。2026-12-28 作成。
 
 ## 現状

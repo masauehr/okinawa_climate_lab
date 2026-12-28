@@ -40,6 +40,8 @@ python3 src/compare_jma.py
 2026-12-28 の照合では、熱帯夜の日数は GSOD が平均1〜5日少なく、年によって最大24日ずれた。主データは気象庁の値にする。
 
 ## 公開ページの作り直し
+公開先: <https://masauehr.github.io/okinawa_climate_lab/>（GitHub Pages・`main` の `/docs`。push すると反映される）
+
 ```bash
 python3 src/build_site.py
 ```

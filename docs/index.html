@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>沖縄の熱帯夜 1966〜2025年</title>
+<title>沖縄の真夏日と熱帯夜 1966〜2025年</title>
 <style>
-:root{--surface:#fcfcfb;--ink:#0b0b0b;--sub:#52514e;--grid:#e4e3df;--bar:#2a78d6}
-@media (prefers-color-scheme:dark){:root{--surface:#1a1a19;--ink:#ffffff;--sub:#c3c2b7;--grid:#383835;--bar:#3987e5}}
+:root{--surface:#fcfcfb;--ink:#0b0b0b;--sub:#52514e;--grid:#e4e3df;--bar:#2a78d6;--hot:#eb6834}
+@media (prefers-color-scheme:dark){:root{--surface:#1a1a19;--ink:#ffffff;--sub:#c3c2b7;--grid:#383835;--bar:#3987e5;--hot:#d95926}}
 body{margin:0 auto;max-width:820px;padding:16px;background:var(--surface);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
 h1{font-size:1.35rem;margin:.2rem 0} h2{font-size:1.05rem;margin:1.6rem 0 .2rem}
 p,li{color:var(--sub)} a{color:var(--bar)}
@@ -14,22 +14,24 @@ p,li{color:var(--sub)} a{color:var(--bar)}
 svg text{fill:var(--sub);font-size:12px}
 .tip{position:absolute;top:0;pointer-events:none;background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:2px 8px;font-size:.85rem;white-space:nowrap;display:none}
 .scroll{overflow-x:auto}
+.legend{display:flex;gap:20px;color:var(--ink)}
+.legend i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle}
 table{border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums;width:100%}
 th,td{border-bottom:1px solid var(--grid);padding:4px 8px;text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 </style>
 </head>
 <body>
-<h1>沖縄の熱帯夜は60年でどう変わったか</h1>
-<p>日最低気温が25℃以上の日数（熱帯夜の目安）を年ごとに数えた、1966〜2025年の観測値。
-<b style="color:var(--ink)">棒</b>は各年の日数、<b style="color:var(--ink)">横線</b>は10年ごとの平均。縦軸は4地点で共通。</p>
+<h1>沖縄の真夏日と熱帯夜は60年でどう変わったか</h1>
+<p>真夏日（日最高気温30℃以上）と熱帯夜（日最低気温25℃以上を目安）の日数を年ごとに数えた、1966〜2025年の観測値。縦軸は4地点で共通。</p>
+<p class="legend"><span><i style="background:var(--hot)"></i>真夏日</span><span><i style="background:var(--bar)"></i>熱帯夜</span></p>
 <div id="charts"></div>
 
-<h2>10年ごとの平均（日/年）</h2>
+<h2>熱帯夜（日最低気温25℃以上）の10年ごとの平均（日/年）</h2>
 <div class="scroll"><table id="periods"></table></div>
 <h2>真夏日（日最高気温30℃以上）の10年ごとの平均（日/年）</h2>
 <div class="scroll"><table id="summer"></table></div>
-<details><summary>年ごとの値（熱帯夜の日数）</summary><div class="scroll"><table id="years"></table></div></details>
+<details><summary>年ごとの値（真夏日・熱帯夜の日数）</summary><div class="scroll"><table id="years"></table></div></details>
 
 <h2>読むときの注意</h2>
 <ul>
@@ -46,7 +48,9 @@ const DATA = [{"name":"那覇","rows":[[1966,85,66],[1967,75,78],[1968,69,76],[1
 const NS = "http://www.w3.org/2000/svg";
 const PERIODS = [1966, 1976, 1986, 1996, 2006, 2016].map(a => [a, a + 9]);
 const mean = v => v.reduce((s, x) => s + x, 0) / v.length;
-const YMAX = Math.ceil(Math.max(...DATA.flatMap(s => s.rows.map(r => r[1]))) / 50) * 50;
+const YMAX = Math.ceil(Math.max(...DATA.flatMap(s => s.rows.flatMap(r => [r[1], r[2]]))) / 50) * 50;
+// 列番号は rows の [年, 熱帯夜, 真夏日]
+const SERIES = [{name: "真夏日", col: 2, color: "var(--hot)"}, {name: "熱帯夜", col: 1, color: "var(--bar)"}];
 
 function el(name, attrs, parent) {
   const e = document.createElementNS(NS, name);
@@ -67,41 +71,52 @@ function draw() {
     const tip = document.createElement("div");
     tip.className = "tip";
     root.append(h2, box);
-    const W = box.clientWidth, H = 200, L = 32, B = 20, T = 8;
+    const rows = station.rows;
+    const W = box.clientWidth, H = 220, L = 32, R = 10, B = 20, T = 8;
     const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img",
-      "aria-label": `${station.name}の熱帯夜の年間日数`}, box);
+      "aria-label": `${station.name}の真夏日と熱帯夜の年間日数`}, box);
     box.appendChild(tip);
-    const step = (W - L) / station.rows.length;
+    const step = (W - L - R) / (rows.length - 1);
     const x = i => L + i * step;
     const y = v => T + (H - T - B) * (1 - v / YMAX);
     for (let v = 0; v <= YMAX; v += 50) {
-      el("line", {x1: L, x2: W, y1: y(v), y2: y(v), stroke: "var(--grid)"}, svg);
+      el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--grid)"}, svg);
       el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end"}, svg).textContent = v;
     }
-    const gap = step > 6 ? 2 : 1;
-    station.rows.forEach(([year, n], i) => {
-      const w = step - gap, top = y(n), r = Math.min(4, w / 2);
-      const bar = el("path", {fill: "var(--bar)", opacity: .55,
-        d: `M${x(i)},${y(0)}V${top + r}q0,${-r} ${r},${-r}h${w - 2 * r}q${r},0 ${r},${r}V${y(0)}Z`}, svg);
-      const hit = el("rect", {x: x(i), y: T, width: step, height: H - T - B, fill: "transparent"}, svg);
-      const show = () => {
-        bar.setAttribute("opacity", 1);
-        tip.textContent = `${year}年 ${n}日`;
-        tip.style.display = "block";
-        tip.style.left = Math.min(x(i), W - tip.offsetWidth) + "px";
-      };
-      const hide = () => { bar.setAttribute("opacity", .55); tip.style.display = "none"; };
-      hit.addEventListener("pointerenter", show);
-      hit.addEventListener("pointerleave", hide);
-      if (year % 10 === 0) el("text", {x: x(i) + w / 2, y: H - 4, "text-anchor": "middle"}, svg).textContent = year;
+    rows.forEach(([year], i) => {
+      if (year % 10 === 0) el("text", {x: x(i), y: H - 4, "text-anchor": "middle"}, svg).textContent = year;
     });
-    for (const [a, b] of PERIODS) {
-      const idx = station.rows.map((r, i) => [r, i]).filter(([r]) => r[0] >= a && r[0] <= b);
-      if (!idx.length) continue;
-      const m = mean(idx.map(([r]) => r[1]));
-      el("line", {x1: x(idx[0][1]), x2: x(idx[idx.length - 1][1] + 1) - gap, y1: y(m), y2: y(m),
-        stroke: "var(--ink)", "stroke-width": 2, "pointer-events": "none"}, svg);
+    for (const s of SERIES) {
+      el("polyline", {points: rows.map((r, i) => `${x(i)},${y(r[s.col])}`).join(" "),
+        fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round"}, svg);
     }
+    // ホバー: 縦線と点を出して、その年の2つの値を示す
+    const cross = el("line", {y1: T, y2: H - B, stroke: "var(--sub)", visibility: "hidden"}, svg);
+    const dots = SERIES.map(s => el("circle", {r: 4, fill: s.color, stroke: "var(--surface)",
+      "stroke-width": 2, visibility: "hidden"}, svg));
+    const hit = el("rect", {x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent"}, svg);
+    const hide = () => {
+      for (const e of [cross, ...dots]) e.setAttribute("visibility", "hidden");
+      tip.style.display = "none";
+    };
+    const show = ev => {
+      const px = ev.clientX - svg.getBoundingClientRect().left;
+      const i = Math.max(0, Math.min(rows.length - 1, Math.round((px - L) / step)));
+      cross.setAttribute("x1", x(i));
+      cross.setAttribute("x2", x(i));
+      cross.setAttribute("visibility", "visible");
+      SERIES.forEach((s, k) => {
+        dots[k].setAttribute("cx", x(i));
+        dots[k].setAttribute("cy", y(rows[i][s.col]));
+        dots[k].setAttribute("visibility", "visible");
+      });
+      tip.textContent = `${rows[i][0]}年 ` + SERIES.map(s => `${s.name} ${rows[i][s.col]}日`).join("・");
+      tip.style.display = "block";
+      tip.style.left = Math.max(0, Math.min(x(i) + 8, W - tip.offsetWidth)) + "px";
+    };
+    hit.addEventListener("pointermove", show);
+    hit.addEventListener("pointerdown", show);
+    hit.addEventListener("pointerleave", hide);
   }
 }
 
@@ -116,7 +131,8 @@ const periodRows = (col, digits) => PERIODS.map(([a, b]) => [`${a}〜${b}`,
   ...DATA.map(s => mean(s.rows.filter(r => r[0] >= a && r[0] <= b).map(r => r[col])).toFixed(digits))]);
 table("periods", ["期間", ...names], periodRows(1, 1));
 table("summer", ["期間", ...names], periodRows(2, 1));
-table("years", ["年", ...names], DATA[0].rows.map((r, i) => [r[0], ...DATA.map(s => s.rows[i][1])]));
+table("years", ["年", ...names.flatMap(n => [`${n} 真夏日`, `${n} 熱帯夜`])],
+  DATA[0].rows.map((r, i) => [r[0], ...DATA.flatMap(s => [s.rows[i][2], s.rows[i][1]])]));
 
 draw();
 let timer;
